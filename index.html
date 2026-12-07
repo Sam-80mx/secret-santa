@@ -131,14 +131,14 @@ input:focus-visible,.btn:focus-visible,.link:focus-visible{outline:3px solid var
 .link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;margin-top:10px;min-height:44px;font-size:15px}
 </style>
 <section class="panel" aria-live="polite">
-  <form class="card" id="step1" autocomplete="off">
+  <div class="card" id="step1">
     <label for="code">Your Christmas code</label>
     <div class="row">
       <input id="code" maxlength="18" placeholder="e.g. JINGLE-00" spellcheck="false" aria-describedby="m1">
-      <button class="btn" type="submit">Unlock</button>
+      <button class="btn" type="button" id="unlock">Unlock</button>
     </div>
     <p class="msg" id="m1"></p>
-  </form>
+  </div>
 
   <div class="card hide" id="step2">
     <p class="hello" id="hello"></p>
@@ -184,8 +184,8 @@ footer{position:relative;z-index:3;text-align:center;color:var(--mute);font-size
 
 <script>
 {
-const VAULT={"f2f1211a": "ox5AMBdjU7hi6yoXd9o4lQZvy7w=", "99ecd2a1": "h/w9nbZPJaLhXufZYKgwi5kWPmgTLtLTCbcMdac=", "e5a08e80": "s+6O/vmZjSIHI7UI6KOmC0+KkbI3YIRKQ3s=", "d35a7198": "BXBd6xCMJt/WNfakvIixHNpjJEo=", "a8770b11": "L1d0jDavg+ZYznXkYxtspS5d8g==", "95a7a4b2": "47zHRscgL8F7dz2JVELPzq/7xwHUx+OqvzoBiZg=", "fb0f1e4c": "mYGh2r1tOkQ1SmUOuSrrfO1J/Tf5", "b1364aab": "VjDSyJNT3NJPIn5BSf+CsXRkri7f", "d2addfd0": "m0xBQsV0xBrID7DVuwpS7c6RzKdIH9Vf8A==", "a4670932": "2rJZfWDkqhq0aR+vmf+bOoWfrGs3tI7XkA==", "bdde8b50": "+gXp3d42Wd06LP7RN0kZN5o18QoCQYFuM2FSm6GI", "dd1e0b4d": "YwODvsHTW5TIIhD1+4zGYYQ582I=", "902a9ee9": "LAMKaZXKnfgU7rMEBtmofVe3pQ==", "ac9965f8": "S3z/kBcJOYrVKwAPVuracmWzAZXw48tSitxuJQ==", "bc898aea": "X1/yZmW+plOoEtHWkLt9klM2C/FoWfDKdA==", "0584f35d": "vq7dXnh9TzW9zPr5PI2cMbwWiTodKOwDCrI=", "82493f37": "Q352zXN+gGjTHyw0GL+s44eN7NChR0vJZbYu", "fb17b4eb": "fQ7eV5B+Grr6JON8toAlxevNzyVYx08=", "a6a59e09": "ZVpCENm4UQ4osVGQ0wv4d4DmzlZroQ0=", "7b1a6316": "F20derZ4xWmeSb+RgKaZIe8GPQ==", "fb135a7e": "+gUS18tHAPHRXA9nOchd/h07KQ==", "64254874": "MGMWxtA64mmdoQdQKcZ9batEyA/SsYYP"};
-const NAMES=["Aditya Dighe", "Aditya Nalawade", "Aniruddha Oatri", "Ankita Surve", "Anvesh", "Barun Kumar", "Dilip Kumar", "Divya Aswale", "Jayant", "Nayan", "Pankaj Vanikar", "Pratiksha Chaure", "Preetham", "Sahil Gawade", "Shlok Bundhle", "Shrunotee Kawale", "Srushti Patil", "Subhdeep Pan", "Sudeshna Paul", "Sujal Shinde", "Swapnil", "Swarupa"];
+const VAULT={"f2f1211a": "ox5AMBdjU7hp5Dgfbc8=", "99ecd2a1": "h/kwgLtXZMbMUOjUeYcIi40MOHcFI5O4K6gMbLBY", "e5a08e80": "s+6O/vmZjSIHI7UI6KOmCECRlqlzT5lGAkZ//1SI", "d35a7198": "BXBd6xWNJsqGRcerrqeVCslmOkJbD3LC7mPYDw==", "a8770b11": "L1d0jDavg/ddyWr8aBt+rSdc/MgM", "95a7a4b2": "47zHRscgL8F7dz2JVEHP2qj62Buc9qKdvjc=", "fb0f1e4c": "mYGh2r1tOkQ1SmUOuTv3cuFJ9HbHtMavrg==", "b1364aab": "VjDSyJNT3NJPIn5BSf+CsXtroSrC+w==", "d2addfd0": "m0xBQsV0xBrID73VuwpU5dCN0qdIH9Vf8A==", "a4670932": "2rJZfWDkqhq0aR+vme2PPISPsG9n0LfRlkI=", "bdde8b50": "+gXp3d42Wd06LP7RN0kZN5o26wMIXslNKw==", "dd1e0b4d": "YwODvsHTW5TIIhD1+4zUepY582KSIsIQT5ME", "902a9ee9": "LAMKaZXKnfgU7rMEBtmofVe3pQ==", "ac9965f8": "S3z/kBcJOYrVKwAaQ+racmWzCZz9p/1fk5JaIfI=", "bc898aea": "X1/yZmW+plOoEtHWkKFkjlBiIKRWXOHPfQ==", "0584f35d": "vq7dXnh9TzW9zPr5PI2cMbwWiTodKOwDCrI=", "82493f37": "Q352zXN+gGjTHyw0GLyl/5mC6YSSQwXrb6A9ZZ0=", "fb17b4eb": "fQ7eV5B+Grr6JON8toAlxevU2zZYxRs5tl5y7gQ=", "a6a59e09": "ZVpCENm4UVIioFyFxg+kapbr3VR6pA==", "7b1a6316": "F20derZ413iTWLWYzonYHe8EMIru", "fb135a7e": "+gUS18tHAPHRXA9nJN5F7x0=", "64254874": "MGMWxtA64mmdpABVMsM5QrZIiTI="};
+const NAMES=["Aaditya Dighe", "Aditya Nalawade", "Aniruddha Otari", "Ankita Surve", "Anvesh", "Barun Kumar", "Dilip Kumar", "Divya Aswale", "Jayant", "Nayan", "Pankaj Vanikar", "Pratiksha Chaure", "Preetham", "Sahil Gawade", "Shlok Bundele", "Shrunotee Kawale", "Srushti Patil", "Subhadeep Pan", "Sudeshna Paul", "Sujal Shinde", "Swapnil Kudale", "Swarupa"];
 const RH=68,COPIES=7;
 const $=id=>document.getElementById(id);
 const strip=$('strip'),reel=$('reel'),box=$('box');
@@ -220,8 +220,7 @@ drift();
 
 let me=null;
 const norm=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
-$('step1').addEventListener('submit',e=>{
-  e.preventDefault();
+function unlock(){
   const code=norm($('code').value);
   if(code.length<4){$('m1').textContent='Type the Christmas code from your email, like JINGLE-00.';return}
   const r=decode(code);
@@ -230,7 +229,9 @@ $('step1').addEventListener('submit',e=>{
   $('hello').textContent='Hi '+r.giver.split(' ')[0]+'!';
   $('step1').classList.add('hide');$('step2').classList.remove('hide');
   startPrank();
-});
+}
+$('unlock').addEventListener('click',unlock);
+$('code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();unlock()}});
 
 // ---------- the prank: a spin button that runs away ----------
 const spin=$('spin'),bubble=$('bubble'),tease=$('tease');
@@ -238,23 +239,30 @@ const TAUNTS=['Nope!','Too slow!','Catch me!','Ho ho no!','Not yet!','Missed me!
 const TEASES=['The button is a little shy today…','Have you tried being faster?','The elves greased it with eggnog.','Almost… not really.','Rudolph is helping it escape.','Patience is a Christmas virtue.'];
 let calm=true,fleeing=false,calmTimer=null,teaseTimer=null,dodges=0;
 function startPrank(){
-  calm=reduce;dodges=0;tease.textContent='';
+  calm=reduce;dodges=0;busy=false;tease.textContent='';
   if(reduce)return;
 }
-function dodge(){
-  if(calm)return;
+let busy=false;
+async function dodge(){
+  if(calm||busy)return;
+  busy=true;dodges++;
+  // round 1 = 1 jump, round 2 = 2 jumps ... round 5 = 5 jumps, then it gives up
+  for(let i=0;i<dodges;i++){jump();await new Promise(r=>setTimeout(r,340))}
+  if(dodges===2)tease.textContent=pick(TEASES);
+  if(dodges===4)tease.textContent='One more round… it is getting tired!';
+  if(dodges>=5){calm=true;setTimeout(settle,350)}
+  busy=false;
+}
+function jump(){
   const r=spin.getBoundingClientRect();
   if(!fleeing){fleeing=true;spin.style.left=r.left+'px';spin.style.top=r.top+'px';spin.classList.add('flee');document.body.appendChild(spin)}
   const W=innerWidth,H=innerHeight,bw=r.width,bh=r.height,m=16;
   let x,y,tries=0;
   do{x=m+Math.random()*(W-bw-2*m);y=m+Math.random()*(H-bh-2*m);tries++}while(Math.hypot(x-r.left,y-r.top)<Math.min(W,H)*.35&&tries<20);
   requestAnimationFrame(()=>{spin.style.left=x+'px';spin.style.top=y+'px';spin.classList.toggle('tilt')});
-  dodges++;
-  if(dodges>=4){calm=true;setTimeout(settle,450)}
   bubble.textContent=pick(TAUNTS);
   bubble.style.left=Math.min(W-150,Math.max(8,x))+'px';bubble.style.top=Math.max(8,y-40)+'px';
   bubble.classList.add('on');clearTimeout(teaseTimer);teaseTimer=setTimeout(()=>bubble.classList.remove('on'),700);
-  if(dodges===2)tease.textContent=pick(TEASES);
   tick(2200);
 }
 function settle(){
