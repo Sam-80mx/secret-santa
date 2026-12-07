@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa Reveal</title>
+<meta name="claude:search" content="A Christmas Secret Santa reveal page for a team gift exchange. Each person types a Christmas-word code, then has to chase a cheeky Spin button that runs away for a few seconds before a slot-machine reel of names swings up and down and stops on their giftee. Snowy night village scene with string lights, a red gift-box machine, a Grinch fake-out and confetti.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festive, playful, a little mischievous — the office party in a page.
+   IDEA: a wrapped present that is secretly a slot machine, sitting in a snowy village on Christmas Eve.
+   PICTURE: big red gift box with marquee bulbs and a gold bow, reel window inside; moonlit hills, pines and glowing cottages below; string lights above.
+   COLOUR and TYPE: midnight pine #072a20, berry red #c41e3a, gold #f1b84b, snow white; Mountains of Christmas titles + Nunito.
+   LAYOUT: one centred column — lights, title, the gift machine, the code/spin card, the village along the bottom. */
+:root{color-scheme:dark;--bg:#072a20;--red:#c41e3a;--red2:#8e1228;--gold:#f1b84b;--snow:#fbf8f1;--ink:#fbf8f1;--mute:#bcd6c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(90% 60% at 80% 6%,#1d6b52 0%,transparent 60%),linear-gradient(#0d4434 0%,var(--bg) 55%,#041a13 100%);background-attachment:fixed;color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2"></canvas>
+
+<style>
+.lights{position:relative;z-index:1;height:58px;overflow:hidden}
+.lights svg{width:100%;height:58px;display:block}
+.bulb{animation:tw 1.4s infinite alternate}
+.bulb:nth-of-type(3n){animation-delay:.45s}.bulb:nth-of-type(3n+1){animation-delay:.9s}
+@keyframes tw{to{opacity:.3}}
+.moon{position:fixed;right:7vw;top:76px;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe8,#f3e3b0 60%,#d9c48a);box-shadow:0 0 60px 18px rgba(255,240,190,.25);z-index:0}
+.sleigh{position:fixed;top:120px;left:-260px;width:240px;z-index:1;opacity:.85;animation:fly 26s linear infinite 3s}
+@keyframes fly{0%{transform:translate(0,0)}50%{transform:translate(calc(50vw + 130px),-30px)}100%{transform:translate(calc(100vw + 520px),10px)}}
+.top{position:relative;z-index:3;text-align:center;padding:6px 18px 0}
+.top h1{font-size:clamp(42px,9vw,66px);color:var(--snow);text-shadow:0 3px 0 var(--red2),0 10px 30px rgba(0,0,0,.5)}
+.top p{margin:8px auto 0;max-width:30em;color:var(--mute)}
+@media(max-width:600px){.moon{width:54px;height:54px;top:64px}}
+</style>
+<div class="lights" aria-hidden="true">
+  <svg viewBox="0 0 1200 58" preserveAspectRatio="none" id="lightsSvg"></svg>
+</div>
+<div class="moon" aria-hidden="true"></div>
+<svg class="sleigh" viewBox="0 0 240 60" aria-hidden="true" fill="#03140e">
+  <g id="deer"><path d="M14 34c4-6 14-8 22-6l6-8 3 2-4 7c3 1 4 4 3 7l-4 1 2 9h-3l-3-8h-8l-4 8h-3l3-9c-6 0-10-1-10-3z"/><path d="M42 20l-2-7m2 7l4-6m-4 6l-6-3" stroke="#03140e" stroke-width="2"/></g>
+  <use href="#deer" x="46"/><use href="#deer" x="92"/>
+  <path d="M50 36h4M96 36h4M142 36h10" stroke="#03140e" stroke-width="1.5"/>
+  <path d="M152 26h48l8 12c4 6-2 12-10 12h-46c-4 0-6-4-4-8z"/><path d="M150 54h66c4 0 6-3 6-6" stroke="#03140e" stroke-width="3" fill="none"/>
+  <circle cx="186" cy="18" r="7"/><path d="M176 26c0-6 4-10 10-10s10 4 10 10z"/>
+</svg>
+<header class="top">
+  <h1>Team Secret Santa</h1>
+  <p>Enter the Christmas code from your email, catch the spin button (good luck), and find out who you're shopping for.</p>
+</header>
+
+<style>
+.wrap{position:relative;z-index:3;max-width:620px;margin:0 auto;padding:46px 18px 0}
+.gift{position:relative;margin:0 auto;max-width:470px}
+.bow{position:absolute;left:50%;top:-50px;transform:translateX(-50%);width:160px;height:74px;z-index:6;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+.box{position:relative;background:linear-gradient(160deg,#e4334f 0%,var(--red) 45%,var(--red2) 100%);border-radius:20px;padding:40px 28px 40px;box-shadow:0 28px 60px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.25)}
+.box::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 22px);width:44px;background:linear-gradient(90deg,#c98a1f,var(--gold) 40%,#ffe1a0 50%,var(--gold) 60%,#c98a1f)}
+.marq{position:absolute;left:14px;right:14px;display:flex;justify-content:space-between;z-index:2}
+.marq.t{top:12px}.marq.b{bottom:12px}
+.marq i{width:11px;height:11px;border-radius:50%;background:#fff3c4;box-shadow:0 0 10px 2px #ffd25e;animation:chase 1s infinite}
+.marq i:nth-child(2n){animation-delay:.5s}
+@keyframes chase{50%{background:#7a4d0c;box-shadow:none}}
+.spinning .marq i{animation-duration:.25s}
+.reel{position:relative;z-index:3;height:216px;overflow:hidden;border-radius:14px;background:linear-gradient(#efe9dc,#fffdf7 30%,#fffdf7 70%,#efe9dc);border:6px solid #f6d27f;box-shadow:inset 0 10px 18px rgba(0,0,0,.25),inset 0 -10px 18px rgba(0,0,0,.25),0 0 0 4px #7a1022}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.strip div{height:68px;display:flex;align-items:center;justify-content:center;padding:0 12px;font-weight:900;font-size:clamp(20px,5.4vw,27px);color:#1d3a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip div:nth-child(odd){color:#9a1730}
+.strip div.grinch{color:#3f8f1f;font-family:"Mountains of Christmas",serif;font-size:34px}
+.win{position:absolute;left:0;right:0;top:68px;height:68px;border-block:3px solid var(--gold);background:rgba(241,184,75,.13);pointer-events:none;z-index:3}
+.reel::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,253,247,.85),transparent 30%,transparent 70%,rgba(255,253,247,.85));pointer-events:none;z-index:4}
+.reel.done .win{background:rgba(241,184,75,.32);animation:glow .9s ease-in-out 3}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(241,184,75,.55)}}
+.pointer{position:absolute;top:50%;width:0;height:0;border:16px solid transparent;transform:translateY(-50%);z-index:5}
+.pointer.l{left:-4px;border-left-color:var(--gold)}.pointer.r{right:-4px;border-right-color:var(--gold)}
+.tag{position:absolute;right:-10px;bottom:-20px;z-index:6;background:var(--snow);color:#7a1022;font-family:"Mountains of Christmas",serif;font-size:23px;padding:4px 16px 4px 24px;border-radius:6px 12px 12px 6px;transform:rotate(-6deg);box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.tag::before{content:"";position:absolute;left:9px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--bg)}
+.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-8px) rotate(-1deg)}40%,80%{transform:translateX(8px) rotate(1deg)}}
+</style>
+<main class="wrap">
+  <div class="gift" id="gift">
+    <svg class="bow" viewBox="0 0 150 70" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a0"/><stop offset=".5" stop-color="#f1b84b"/><stop offset="1" stop-color="#b9781a"/></linearGradient></defs>
+      <path d="M75 52 C40 70 4 52 10 26 C16 2 52 14 75 46Z" fill="url(#g)" stroke="#9c6412" stroke-width="2"/>
+      <path d="M75 52 C110 70 146 52 140 26 C134 2 98 14 75 46Z" fill="url(#g)" stroke="#9c6412" stroke-width="2"/>
+      <path d="M30 30 C42 26 58 34 70 46M120 30C108 26 92 34 80 46" fill="none" stroke="#fff3cf" stroke-width="3" opacity=".7"/>
+      <ellipse cx="75" cy="50" rx="15" ry="13" fill="url(#g)" stroke="#9c6412" stroke-width="2"/>
+    </svg>
+    <div class="box" id="box">
+      <div class="marq t" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="reel" id="reel">
+        <div class="strip" id="strip"></div>
+        <div class="win"></div>
+        <span class="pointer l"></span><span class="pointer r"></span>
+      </div>
+      <div class="marq b" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="tag" id="tag">To: ???</div>
+    </div>
+  </div>
+</main>
+
+<style>
+.panel{position:relative;z-index:3;max-width:470px;margin:34px auto 0;padding:0 18px}
+.card{background:rgba(4,26,19,.78);border:1px solid rgba(241,184,75,.4);border-radius:18px;padding:22px;backdrop-filter:blur(4px);box-shadow:0 14px 30px rgba(0,0,0,.35);text-align:center}
+label{display:block;font-weight:700;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+input{flex:1 1 200px;height:54px;border-radius:12px;border:2px solid #2f6b55;background:#fffdf7;color:#1d3a2e;padding:0 14px;font-size:21px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;text-align:center}
+input::placeholder{color:#9fb3a9;letter-spacing:.04em}
+input:focus-visible,.btn:focus-visible,.link:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn{flex:1 1 140px;min-height:54px;padding:0 22px;border:0;border-radius:12px;background:linear-gradient(#e4334f,var(--red2));color:#fff;font-weight:900;font-size:18px;cursor:pointer;box-shadow:0 5px 0 #5c0b19,0 10px 20px rgba(0,0,0,.3)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #5c0b19}
+.btn.gold{background:linear-gradient(#ffe1a0,var(--gold) 50%,#c98a1f);color:#4a1a08;box-shadow:0 5px 0 #8a5a10,0 10px 20px rgba(0,0,0,.3)}
+.btn[disabled]{opacity:.55;cursor:default}
+.msg{min-height:1.5em;margin:10px 0 0;color:#ffb3bf;font-weight:700}
+.hello{font-family:"Mountains of Christmas",serif;font-size:clamp(32px,7vw,42px);color:var(--gold);margin:0 0 4px}
+.slot{height:60px;display:flex;justify-content:center;align-items:center}
+#spin.flee{position:fixed;z-index:50;flex:none;width:auto;transition:left .28s cubic-bezier(.3,1.6,.5,1),top .28s cubic-bezier(.3,1.6,.5,1),transform .28s}
+#spin.flee.tilt{transform:rotate(-8deg) scale(.94)}
+.bubble{position:fixed;z-index:51;pointer-events:none;background:var(--snow);color:#7a1022;font-weight:900;font-size:15px;padding:6px 12px;border-radius:12px;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.35);opacity:0;transition:opacity .2s}
+.bubble.on{opacity:1}
+.tease{min-height:1.5em;margin:12px 0 0;color:var(--gold);font-weight:700}
+.reveal h2{font-size:clamp(36px,8vw,50px);color:var(--snow)}
+.reveal .who{display:inline-block;margin:10px 0 6px;padding:6px 20px;border-radius:12px;background:var(--snow);color:var(--red2);font-weight:900;font-size:clamp(26px,7vw,36px)}
+.small{color:var(--mute);font-size:15px;margin:10px 0 0}
+.hide{display:none}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;margin-top:10px;min-height:44px;font-size:15px}
+</style>
+<section class="panel" aria-live="polite">
+  <form class="card" id="step1" autocomplete="off">
+    <label for="code">Your Christmas code</label>
+    <div class="row">
+      <input id="code" maxlength="18" placeholder="e.g. JINGLE-00" spellcheck="false" aria-describedby="m1">
+      <button class="btn" type="submit">Unlock</button>
+    </div>
+    <p class="msg" id="m1"></p>
+  </form>
+
+  <div class="card hide" id="step2">
+    <p class="hello" id="hello"></p>
+    <p style="margin:0 0 14px">Your present is wrapped and ready. Just press the button to spin it. Easy, right?</p>
+    <div class="slot" id="slot"><button class="btn gold" id="spin" type="button">Spin the present</button></div>
+    <p class="tease" id="tease"></p>
+  </div>
+
+  <div class="card hide reveal" id="step3">
+    <h2>Ho ho ho!</h2>
+    <p style="margin:8px 0 0" id="gv"></p>
+    <div class="who" id="who"></div>
+    <p class="small">Keep it a secret until the gift exchange. Take a screenshot if you might forget!</p>
+    <button class="link" id="again" type="button">Not you? Enter another code</button>
+  </div>
+</section>
+<div class="bubble" id="bubble"></div>
+
+<style>
+.village{position:relative;z-index:1;margin-top:-40px;pointer-events:none}
+.village svg{display:block;width:100%;height:auto;min-height:150px}
+.win-lit{animation:tw 3s infinite alternate}
+footer{position:relative;z-index:3;text-align:center;color:var(--mute);font-size:14px;background:#e9f1ee;color:#3a5a4d;padding:4px 18px 26px}
+</style>
+<div class="village" aria-hidden="true">
+  <svg viewBox="0 0 1200 230" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <g id="pine"><path d="M0 0l-26 40h12l-20 30h14l-22 32h84l-22-32h14l-20-30h12z" fill="#0b3a2a"/><path d="M0 0l-26 40h12l-20 30h14l-22 32h42z" fill="#0f4a36"/><path d="M-20 40h12M-26 70h14M-30 102h22" stroke="#eaf3ef" stroke-width="5" stroke-linecap="round"/><rect x="-5" y="102" width="10" height="14" fill="#3b2414"/></g>
+      <g id="house"><path d="M0 40L40 8l40 32v50H0z" fill="#5a1d22"/><path d="M-6 42L40 4l46 38" fill="none" stroke="#f4f7f6" stroke-width="9" stroke-linejoin="round"/><rect x="12" y="52" width="18" height="16" rx="2" fill="#ffd36b" class="win-lit"/><rect x="48" y="58" width="16" height="32" rx="2" fill="#2a0d10"/><rect x="56" y="8" width="10" height="22" fill="#3a1418"/></g>
+    </defs>
+    <path d="M0 120 C200 70 380 110 560 92 S900 60 1200 104 V230 H0Z" fill="#cfe1da"/>
+    <path d="M0 160 C240 120 420 150 640 136 S980 116 1200 150 V230 H0Z" fill="#e9f1ee"/>
+    <use href="#pine" x="80" y="40"/><use href="#pine" x="150" y="62" transform="scale(1)"/><use href="#house" x="210" y="74"/>
+    <use href="#pine" x="420" y="50"/><use href="#house" x="470" y="72"/><use href="#pine" x="600" y="58"/>
+    <use href="#house" x="760" y="62"/><use href="#pine" x="880" y="34"/><use href="#pine" x="950" y="56"/>
+    <use href="#house" x="1010" y="80"/><use href="#pine" x="1140" y="46"/>
+    <circle cx="340" cy="152" r="18" fill="#fff"/><circle cx="340" cy="122" r="13" fill="#fff"/><circle cx="336" cy="119" r="2" fill="#123"/><circle cx="345" cy="119" r="2" fill="#123"/><path d="M340 124l9 2-9 1z" fill="#e8742a"/><path d="M328 133h24" stroke="#c41e3a" stroke-width="5"/>
+  </svg>
+</div>
+<footer>Each code unlocks one name only. Lost your code? Ask the organiser.</footer>
+
+<canvas id="conf" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60"></canvas>
+
+<script>
+{
+const VAULT={"f2f1211a": "ox5AMBdjU7hi6yoXd9o4lQZvy7w=", "99ecd2a1": "h/w9nbZPJaLhXufZYKgwi5kWPmgTLtLTCbcMdac=", "e5a08e80": "s+6O/vmZjSIHI7UI6KOmC0+KkbI3YIRKQ3s=", "d35a7198": "BXBd6xCMJt/WNfakvIixHNpjJEo=", "a8770b11": "L1d0jDavg+ZYznXkYxtspS5d8g==", "95a7a4b2": "47zHRscgL8F7dz2JVELPzq/7xwHUx+OqvzoBiZg=", "fb0f1e4c": "mYGh2r1tOkQ1SmUOuSrrfO1J/Tf5", "b1364aab": "VjDSyJNT3NJPIn5BSf+CsXRkri7f", "d2addfd0": "m0xBQsV0xBrID7DVuwpS7c6RzKdIH9Vf8A==", "a4670932": "2rJZfWDkqhq0aR+vmf+bOoWfrGs3tI7XkA==", "bdde8b50": "+gXp3d42Wd06LP7RN0kZN5o18QoCQYFuM2FSm6GI", "dd1e0b4d": "YwODvsHTW5TIIhD1+4zGYYQ582I=", "902a9ee9": "LAMKaZXKnfgU7rMEBtmofVe3pQ==", "ac9965f8": "S3z/kBcJOYrVKwAPVuracmWzAZXw48tSitxuJQ==", "bc898aea": "X1/yZmW+plOoEtHWkLt9klM2C/FoWfDKdA==", "0584f35d": "vq7dXnh9TzW9zPr5PI2cMbwWiTodKOwDCrI=", "82493f37": "Q352zXN+gGjTHyw0GL+s44eN7NChR0vJZbYu", "fb17b4eb": "fQ7eV5B+Grr6JON8toAlxevNzyVYx08=", "a6a59e09": "ZVpCENm4UQ4osVGQ0wv4d4DmzlZroQ0=", "7b1a6316": "F20derZ4xWmeSb+RgKaZIe8GPQ==", "fb135a7e": "+gUS18tHAPHRXA9nOchd/h07KQ==", "64254874": "MGMWxtA64mmdoQdQKcZ9batEyA/SsYYP"};
+const NAMES=["Aditya Dighe", "Aditya Nalawade", "Aniruddha Oatri", "Ankita Surve", "Anvesh", "Barun Kumar", "Dilip Kumar", "Divya Aswale", "Jayant", "Nayan", "Pankaj Vanikar", "Pratiksha Chaure", "Preetham", "Sahil Gawade", "Shlok Bundhle", "Shrunotee Kawale", "Srushti Patil", "Subhdeep Pan", "Sudeshna Paul", "Sujal Shinde", "Swapnil", "Swarupa"];
+const RH=68,COPIES=7;
+const $=id=>document.getElementById(id);
+const strip=$('strip'),reel=$('reel'),box=$('box');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pick=a=>a[Math.random()*a.length|0];
+
+// string lights
+{const s=$('lightsSvg');const cols=['#ff4d5e','#ffd25e','#5ee08e','#6ec3ff','#ff9de2'];let h='<path d="M0 8 Q75 40 150 8 T300 8 T450 8 T600 8 T750 8 T900 8 T1050 8 T1200 8" fill="none" stroke="#1b2a22" stroke-width="3"/>';
+for(let i=0;i<32;i++){const x=i*37.5+18,ph=(x%150)/150,y=8+32*Math.sin(Math.PI*ph)*.75;const c=cols[i%5];h+=`<g class="bulb" style="animation-delay:${(i%4)*.35}s"><rect x="${x-3}" y="${y}" width="6" height="6" fill="#333"/><ellipse cx="${x}" cy="${y+14}" rx="6" ry="9" fill="${c}" style="filter:drop-shadow(0 0 6px ${c})"/></g>`}s.innerHTML=h}
+
+function fnv(s){let h=0x811c9dc5;for(const c of new TextEncoder().encode(s)){h^=c;h=Math.imul(h,0x01000193)>>>0}return h}
+function decode(code){
+  const id=fnv('id:'+code).toString(16).padStart(8,'0');
+  const enc=VAULT[id];if(!enc)return null;
+  const b=Uint8Array.from(atob(enc),c=>c.charCodeAt(0));
+  let x=fnv('k:'+code)||1;
+  for(let i=0;i<b.length;i++){x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;b[i]^=x&255}
+  const [giver,giftee]=new TextDecoder().decode(b).split('|');
+  return giftee?{giver,giftee}:null;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// reel
+const order=[...NAMES].sort(()=>Math.random()-.5);
+const rows=[];for(let k=0;k<COPIES;k++)rows.push(...order);
+strip.innerHTML=rows.map(n=>`<div>${esc(n)}</div>`).join('');
+const setPos=i=>{strip.style.transform=`translateY(${-(i-1)*RH}px)`};
+let pos=Math.floor(rows.length/2)-6;setPos(pos);
+let idle=true;
+function drift(){if(!idle)return;pos+=0.012;if(pos>rows.length-6)pos=10;setPos(pos);requestAnimationFrame(drift)}
+drift();
+
+let me=null;
+const norm=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
+$('step1').addEventListener('submit',e=>{
+  e.preventDefault();
+  const code=norm($('code').value);
+  if(code.length<4){$('m1').textContent='Type the Christmas code from your email, like JINGLE-00.';return}
+  const r=decode(code);
+  if(!r){$('m1').textContent="Hmm, the elves don't know that code. Check the word and the number.";box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');return}
+  me=r;$('m1').textContent='';
+  $('hello').textContent='Hi '+r.giver.split(' ')[0]+'!';
+  $('step1').classList.add('hide');$('step2').classList.remove('hide');
+  startPrank();
+});
+
+// ---------- the prank: a spin button that runs away ----------
+const spin=$('spin'),bubble=$('bubble'),tease=$('tease');
+const TAUNTS=['Nope!','Too slow!','Catch me!','Ho ho no!','Not yet!','Missed me!','Whoosh!','Try harder!','Santa says wait!','Hehe!'];
+const TEASES=['The button is a little shy today…','Have you tried being faster?','The elves greased it with eggnog.','Almost… not really.','Rudolph is helping it escape.','Patience is a Christmas virtue.'];
+let calm=true,fleeing=false,calmTimer=null,teaseTimer=null,dodges=0;
+function startPrank(){
+  calm=reduce;dodges=0;tease.textContent='';
+  if(reduce)return;
+}
+function dodge(){
+  if(calm)return;
+  const r=spin.getBoundingClientRect();
+  if(!fleeing){fleeing=true;spin.style.left=r.left+'px';spin.style.top=r.top+'px';spin.classList.add('flee');document.body.appendChild(spin)}
+  const W=innerWidth,H=innerHeight,bw=r.width,bh=r.height,m=16;
+  let x,y,tries=0;
+  do{x=m+Math.random()*(W-bw-2*m);y=m+Math.random()*(H-bh-2*m);tries++}while(Math.hypot(x-r.left,y-r.top)<Math.min(W,H)*.35&&tries<20);
+  requestAnimationFrame(()=>{spin.style.left=x+'px';spin.style.top=y+'px';spin.classList.toggle('tilt')});
+  dodges++;
+  if(dodges>=4){calm=true;setTimeout(settle,450)}
+  bubble.textContent=pick(TAUNTS);
+  bubble.style.left=Math.min(W-150,Math.max(8,x))+'px';bubble.style.top=Math.max(8,y-40)+'px';
+  bubble.classList.add('on');clearTimeout(teaseTimer);teaseTimer=setTimeout(()=>bubble.classList.remove('on'),700);
+  if(dodges===2)tease.textContent=pick(TEASES);
+  tick(2200);
+}
+function settle(){
+  calm=true;bubble.classList.remove('on');
+  tease.textContent='Okay, okay, you caught it! Go on, spin.';
+  if(fleeing){
+    const s=$('slot').getBoundingClientRect(),r=spin.getBoundingClientRect();
+    spin.style.left=(s.left+s.width/2-r.width/2)+'px';spin.style.top=(s.top+s.height/2-r.height/2)+'px';spin.classList.remove('tilt');
+    setTimeout(()=>{spin.classList.remove('flee');spin.style.left=spin.style.top='';$('slot').appendChild(spin);fleeing=false;spin.focus()},320);
+  }
+  spin.textContent='Fine, spin me!';
+}
+document.addEventListener('pointermove',e=>{
+  if(calm||$('step2').classList.contains('hide'))return;
+  const r=spin.getBoundingClientRect();
+  const dx=Math.max(r.left-e.clientX,0,e.clientX-r.right),dy=Math.max(r.top-e.clientY,0,e.clientY-r.bottom);
+  if(Math.hypot(dx,dy)<46)dodge();
+});
+spin.addEventListener('pointerdown',e=>{if(!calm){e.preventDefault();dodge()}});
+spin.addEventListener('keydown',e=>{if(!calm&&(e.key==='Enter'||e.key===' ')){e.preventDefault();dodge()}});
+
+// bell ticks
+let ac=null;
+function tick(f){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.08);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.09)}catch(e){}}
+
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function leg(from,to,ms){
+  return new Promise(res=>{
+    const t0=performance.now();let last=Math.round(from);
+    (function f(now){
+      const t=Math.min(1,(now-t0)/ms),p=from+(to-from)*ease(t);
+      setPos(p);const r=Math.round(p);if(r!==last){last=r;tick(r%2?1320:1760)}
+      t<1?requestAnimationFrame(f):res();
+    })(t0);
+  });
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+spin.addEventListener('click',async()=>{
+  if(!me||!calm)return;
+  spin.disabled=true;idle=false;reel.classList.remove('done');tease.textContent='';
+  const mid=Math.floor(COPIES/2)*order.length;
+  const T=mid+order.indexOf(me.giftee);
+  const gr=strip.children[T+1];const keep=gr.textContent;
+  gr.textContent='The Grinch';gr.classList.add('grinch');
+  box.classList.add('spinning');
+  if(reduce){setPos(T)}else{
+    // four swings: up, down, up, down — then a fake-out
+    await leg(pos,T-46,500);
+    await leg(T-46,T+38,1700);
+    await leg(T+38,T-24,1300);
+    await leg(T-24,T+12,1000);
+    await leg(T+12,T+1,900);
+    tease.textContent='The Grinch?! …just kidding.';
+    await wait(1500);
+    await leg(T+1,T,700);
+  }
+  box.classList.remove('spinning');
+  gr.textContent=keep;gr.classList.remove('grinch');
+  pos=T;reel.classList.add('done');
+  $('tag').textContent='To: '+me.giftee.split(' ')[0];
+  $('gv').textContent=me.giver+', you are the Secret Santa for';
+  $('who').textContent=me.giftee;
+  $('step2').classList.add('hide');$('step3').classList.remove('hide');
+  try{localStorage.setItem('ss-last',$('code').value.toUpperCase())}catch(e){}
+  confetti();
+});
+
+$('again').addEventListener('click',()=>{
+  me=null;$('code').value='';$('tag').textContent='To: ???';reel.classList.remove('done');
+  spin.disabled=false;spin.textContent='Spin the present';
+  $('step3').classList.add('hide');$('step1').classList.remove('hide');
+  try{localStorage.removeItem('ss-last')}catch(e){}
+  idle=true;drift();$('code').focus();
+});
+try{const c=localStorage.getItem('ss-last');if(c)$('code').value=c}catch(e){}
+
+// snow
+const sc=$('snow'),sx=sc.getContext('2d');let flakes=[];
+function sizeSnow(){const d=devicePixelRatio||1;sc.width=innerWidth*d;sc.height=innerHeight*d;flakes=Array.from({length:Math.min(160,Math.round(innerWidth/6))},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:(Math.random()*2.4+.8)*d,s:Math.random()*.7+.3,w:Math.random()*6.28}))}
+sizeSnow();addEventListener('resize',sizeSnow);
+(function snow(){const d=devicePixelRatio||1;sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle='rgba(255,255,255,.85)';
+  for(const f of flakes){f.y+=f.s*d;f.w+=.01;f.x+=Math.sin(f.w)*.4;if(f.y>sc.height){f.y=-5;f.x=Math.random()*sc.width}sx.beginPath();sx.arc(f.x,f.y,f.r,0,6.29);sx.fill()}
+  if(!reduce)requestAnimationFrame(snow)})();
+
+// confetti
+const cc=$('conf'),cx=cc.getContext('2d');
+function confetti(){
+  if(reduce)return;
+  cc.width=innerWidth;cc.height=innerHeight;
+  const cols=['#c41e3a','#f1b84b','#fbf8f1','#2fa36b','#ffd98a'];
+  const ps=Array.from({length:200},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*15,vy:Math.random()*-15-4,r:Math.random()*6+4,c:pick(cols),a:Math.random()*6.28,va:(Math.random()-.5)*.3}));
+  let n=0;(function f(){cx.clearRect(0,0,cc.width,cc.height);
+    for(const p of ps){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()}
+    if(++n<230)requestAnimationFrame(f);else cx.clearRect(0,0,cc.width,cc.height)})();
+}
+}
+</script>
+</body>
+</html>
